@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+earned-data/
+earned-demo-data/
+earned-export/
+.unlazy/
+demo/build/
+# secrets and personal files never belong here
+.env
+.env.*
+*.pem
+*.key
+.claude/
+.DS_Store

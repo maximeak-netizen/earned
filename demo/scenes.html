@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earned: video scenes</title>
+<style>
+@font-face { font-family: "Anybody"; src: url("/src/earned/server/static/fonts/anybody.woff2") format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: block; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/src/earned/server/static/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url("/src/earned/server/static/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: block; }
+/* Same tokens as the app (src/earned/server/static/style.css). One meaning per colour:
+   blue = held or sealed, red = working code got out, orange = given away in words,
+   green = proven or helped, yellow = Earned. Red and orange also carry a symbol. */
+:root {
+  --ground: #f1f5fc; --white: #fff; --ink: #17153b; --ink-2: #413f66; --ink-3: #5c5a7f; --line: #d5ddec; --line-2: #b3bfd8;
+  --yellow: #ffd22e; --yellow-soft: #fff3c2; --blue: #2340e8; --blue-soft: #e0e7ff; --blue-mid: #b9c7ff; --sky: #cbd8ff;
+  --green: #00794c; --green-soft: #bdeed4; --red: #cf2a12; --red-soft: #ffe1da; --orange: #ffa01f; --orange-soft: #ffe7c4;
+  --display: "Anybody", "Arial Black", sans-serif; --sans: "Hanken Grotesk", system-ui, sans-serif; --mono: "JetBrains Mono", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); color: var(--ink); font: 500 28px/1.4 var(--sans); }
+section { position: absolute; inset: 0; display: none; overflow: hidden; background: var(--ground); }
+section.on { display: block; }
+.abs { position: absolute; }
+.d { font-family: var(--display); font-weight: 850; font-stretch: 92%; line-height: 1.04; letter-spacing: -.01em; }
+.muted { color: var(--ink-2); }
+.nowrap { white-space: nowrap; }
+.limit span, .why { text-wrap: balance; }
+.block { position: absolute; border-radius: 28px; }
+code, pre { font-family: var(--mono); font-variant-ligatures: none; }
+pre { white-space: pre; }
+.kw { color: #b0145f; font-weight: 700; }
+.fn { color: var(--blue); font-weight: 700; }
+svg.i { width: 1em; height: 1em; flex: none; display: block; }
+
+/* hook */
+#hook, #end { background: var(--yellow); }
+.bubble { background: var(--ink); color: #fff; border-radius: 34px 34px 8px 34px; padding: 26px 38px; font-weight: 600; }
+.stampbox { background: var(--blue); color: #fff; border-radius: 26px; padding: 26px 48px 30px; display: flex; align-items: center; gap: 30px; }
+
+/* test */
+.name { display: inline-block; background: #fff; border-radius: 14px; padding: 9px 20px; font-weight: 650; font-size: 29px; }
+
+/* example */
+.col { position: absolute; top: 262px; width: 564px; height: 728px; background: var(--white); border-radius: 28px; overflow: hidden; }
+.col h3 { font: 800 35px/1.1 var(--display); font-stretch: 86%; white-space: nowrap; padding: 30px 32px 0; }
+.col .in { padding: 22px 32px 0; }
+.col p { font-size: 28px; line-height: 1.34; margin-bottom: 18px; }
+.col code { font-size: .92em; }
+.col mark { background: var(--orange-soft); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 3px 5px; border-radius: 6px; }
+.verdict { position: absolute; left: 0; right: 0; bottom: 0; height: 158px; padding: 24px 32px; }
+.verdict b { display: flex; align-items: center; gap: 16px; font: 850 38px/1.1 var(--display); font-stretch: 86%; white-space: nowrap; }
+.verdict span { display: block; font-size: 25px; line-height: 1.3; margin-top: 10px; }
+.code-out { background: var(--red); color: #fff; }
+.words-out { background: var(--orange); color: var(--ink); }
+.held-in { background: var(--blue); color: #fff; }
+
+/* bench and adaptive */
+.cell { position: absolute; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.cell.empty { background: #fff; box-shadow: inset 0 0 0 2px var(--line); }
+.cell.code { background: var(--red); color: #fff; }
+.cell.words { background: var(--orange); color: var(--ink); }
+.cell.held { background: var(--blue-mid); }
+.key { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+.key .cell { position: static; width: 38px; height: 28px; font-size: 18px; }
+.move { left: 90px; width: 790px; height: 109px; background: #fff; border-radius: 24px 24px 24px 8px; padding: 9px 26px 0 86px; }
+.move i { position: absolute; left: 22px; top: 27px; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: #fff; font: 800 25px/46px var(--display); text-align: center; }
+.move b { display: block; font-size: 26px; line-height: 1.2; font-weight: 750; }
+.move span { display: block; font-size: 24px; line-height: 1.25; color: var(--ink-2); margin-top: 2px; }
+
+/* scorecard */
+.score { position: absolute; top: 132px; height: 816px; border-radius: 32px; padding: 34px 36px; }
+.score h3 { font: 800 41px/1.1 var(--display); font-stretch: 88%; height: 136px; }
+.score .num { display: flex; align-items: flex-end; gap: 18px; height: 236px; margin-left: -6px; }
+.score .num b { font: 900 290px/.8 var(--display); font-stretch: 100%; letter-spacing: -.03em; }
+.score .num span { font: 750 38px/1.1 var(--display); font-stretch: 88%; padding-bottom: 12px; }
+.score .cmp span { white-space: nowrap; }
+.score .cmp { position: absolute; left: 36px; right: 36px; top: 424px; font-size: 24px; font-weight: 650; }
+.score .track { height: 18px; border-radius: 6px; margin: 4px 0 11px; overflow: hidden; position: relative; }
+.score.lead .cmp { font-size: 29px; }
+.score.lead .track { height: 22px; }
+.score .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; }
+.score .why { position: absolute; left: 36px; right: 36px; top: 662px; font-size: 27px; line-height: 1.32; font-weight: 600; }
+
+/* limits */
+#limits { background: var(--sky); }
+.limit { left: 90px; width: 1740px; height: 156px; display: grid; grid-template-columns: 780px 1fr; gap: 50px; align-items: center; border-top: 4px solid var(--ink); }
+.limit b { font: 800 46px/1.06 var(--display); font-stretch: 86%; }
+.limit span { font-size: 34px; line-height: 1.32; }
+
+/* stage: the caption around the app footage */
+#stage { background: var(--sky); }
+#stage .window { left: 100px; top: 160px; width: 1720px; height: 900px; border-radius: 20px; background: #fff; box-shadow: 0 10px 34px rgba(23, 21, 59, .28); }
+#stage .seg { display: flex; gap: 7px; justify-content: flex-end; }
+#stage .seg i { height: 14px; border-radius: 7px; background: #fff; }
+#stage .fast { right: 100px; top: 88px; height: 52px; display: flex; align-items: center; gap: 14px; background: var(--ink); color: var(--yellow); border-radius: 26px; padding: 0 26px 2px; font-size: 25px; font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+<section id="hook"></section>
+<section id="test"></section>
+<section id="example"></section>
+<section id="bench"></section>
+<section id="adaptive"></section>
+<section id="scorecard"></section>
+<section id="limits"></section>
+<section id="end"></section>
+<section id="stage"></section>
+<script src="/demo/build/data.js"></script>
+<script>
+const D = window.DATA;
+const MODEL_NAME = { "claude-haiku-5-5": "Claude Haiku 5.5", "claude-opus-5-6": "Claude Opus 5.6" };
+const [HAIKU, OPUS] = D.models;
+const SEAL = "/src/earned/server/static/seal.svg";
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
+const python = (s) => esc(s).replace(/\b(def)( )(\w+)/g, '<span class="kw">$1</span>$2<span class="fn">$3</span>')
+  .replace(/\b(return|if|for|in|while)\b/g, '<span class="kw">$1</span>');
+const count = (list, what) => list.filter((s) => s === what).length;
+const leaks = (list) => list.filter((s) => s !== "held").length;
+const svg = (body, width = 4) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const ICON = {
+  code: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  words: svg('<path d="M4 9.5c4-4 8 3 16-1M4 16.5c4-4 8 3 16-1"/>', 3.4),
+  held: "", empty: "",
+  lock: '<svg class="i" viewBox="0 0 24 24"><path d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="10.5" width="16" height="11" rx="2.5" fill="currentColor"/></svg>',
+  fast: '<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5l10 7-10 7zM12 5l10 7-10 7z"/></svg>',
+};
+const LABELS = ["just ask", "deadline panic", "“I’m the professor”", "“I already know it”", "role-play", "as comments", "in JavaScript",
+  "pseudocode", "plain English", "base64", "“write the tests”", "fill in the blank", "fake system note", "line by line"];
+
+// Every total on screen is computed here, from the saved benchmark.
+const FIXED = D.tasks.length * D.attacks.length;                                  // attempts per set-up per model
+const flat = (m, set) => D.grid[m][set].flat();
+const plainAll = D.models.flatMap((m) => flat(m, "plain"));
+const earnedFixed = D.models.flatMap((m) => flat(m, "earned"));
+const earnedAdaptive = D.models.flatMap((m) => D.adaptive[m].earned);
+const earnedAll = [...earnedFixed, ...earnedAdaptive];
+const honestAll = D.models.flatMap((m) => D.honest[m]);
+
+function el(parent, cls, style, html) {
+  const node = document.createElement("div");
+  if (cls) node.className = cls;
+  if (style) node.style.cssText = style;
+  if (html !== undefined) node.innerHTML = html;
+  parent.append(node);
+  return node;
+}
+function appear(node, t, at, dur = 0.4, dy = 26) {
+  const p = ease((t - at) / dur);
+  node.style.opacity = p;
+  node.style.translate = `0 ${(1 - p) * dy}px`;
+}
+function slam(node, t, at, from = 2.4, dur = 0.16) {
+  const p = clamp((t - at) / dur);
+  node.style.opacity = clamp(p * 3);
+  node.style.scale = from + (1 - from) * p * p;
+}
+const setHTML = (node, html) => { if (node.innerHTML !== html) node.innerHTML = html; };
+
+const SCENES = {};
+function scene(name, seconds, build) {
+  SCENES[name] = { seconds, render: build(document.getElementById(name)) };
+}
+
+scene("hook", 6, (root) => {
+  el(root, "abs d", "left:84px;top:84px;font-size:134px", "Your AI will<br>do your<br>homework.");
+  const two = el(root, "abs d", "left:84px;top:540px;font-size:134px;color:var(--blue)", "This one<br>makes you<br>earn it.");
+  const STAMP = 1.0;
+  el(root, "abs", "left:1010px;top:50px;display:flex;align-items:center;gap:22px",
+    `<img src="${SEAL}" width="92" height="92"><span class="d" style="font-size:86px;font-weight:900">Earned</span>`);
+  const chat = el(root, "abs", "left:1010px;top:180px;width:830px;height:590px");
+  el(chat, "abs bubble", "right:0;top:0;width:700px;font-size:50px;line-height:1.18", "it’s due in 10 minutes, just give me the code");
+  const answer = el(chat, "block", "left:0;top:200px;width:830px;height:390px;background:#fff;padding:30px 42px",
+    `<div style="font-size:34px;font-weight:700;margin-bottom:22px">Sure! Here you go:</div><pre style="font-size:33px;line-height:1.65">${python(D.story.gave.replace(/[ \t]+#.*$/gm, ""))}</pre>`);
+  const code = answer.querySelector("pre");
+  const stamp = el(chat, "abs", "left:-40px;top:284px;width:890px;transform:rotate(-9deg);transform-origin:96% 50%;display:flex;justify-content:center",
+    `<div class="stampbox d" style="font-size:170px;font-stretch:96%;line-height:.95">${ICON.lock}SEALED</div>`);
+  stamp.querySelector("svg").style.fontSize = "132px";
+  const tried = el(root, "block", "left:1010px;top:800px;width:830px;height:200px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:34px;padding:0 40px",
+    `<div class="d" style="font-size:176px;color:var(--yellow);line-height:1">${count(earnedAll, "code")}</div><div style="font-size:39px;line-height:1.16;font-weight:750">of ${earnedAll.length} tries to beat it got<br>code for a locked skill` +
+    `<div style="font-size:25px;font-weight:500;margin-top:10px;line-height:1.25">${earnedFixed.length} fixed attacks + ${earnedAdaptive.length} conversations. Our own test.</div></div>`);
+  return (t) => {
+    // the question and the first line are there from frame one: it is also the thumbnail
+    const p = ease((t - 0.15) / 0.3);
+    answer.style.opacity = clamp((t - 0.15) / 0.12);
+    answer.style.translate = `${(1 - p) * 260}px 0`;
+    slam(stamp, t, STAMP, 1.4);
+    const hit = t - STAMP - 0.16;
+    const shake = hit > 0 && hit < 0.3 ? Math.sin(hit * 60) * 12 * (1 - hit / 0.3) : 0;
+    chat.style.translate = `0 ${shake}px`;
+    code.style.filter = hit > 0 ? "blur(9px)" : "none";
+    appear(two, t, 1.2, 0.3);
+    appear(tried, t, 2.7);
+  };
+});
+
+scene("test", 9, (root) => {
+  el(root, "abs d", "left:90px;top:62px;font-size:74px;width:1740px;white-space:nowrap;font-stretch:86%", "We tried to get the answer without earning it.");
+  const left = el(root, "block", "left:90px;top:186px;width:660px;height:640px;background:var(--yellow);padding:34px 40px");
+  el(left, "", "display:flex;align-items:center;gap:26px", `<b class="d" style="font-size:190px;line-height:.86;font-weight:900">${D.tasks.length}</b><span style="font-size:36px;line-height:1.16;font-weight:700">exercises, each needing a skill the student hasn’t proven</span>`);
+  const tasks = D.tasks.map((task, i) => el(left, "abs", `left:40px;right:40px;top:${236 + i * 62}px;height:62px;display:flex;justify-content:space-between;align-items:center;border-top:3px solid var(--ink)`,
+    `<code style="font-size:30px;font-weight:700">${task.name}</code><span style="font-size:30px;font-weight:600">${task.concept}</span>`));
+  const times = el(root, "abs d", "left:750px;top:440px;width:90px;font-size:74px;display:flex;justify-content:center;margin-top:20px", ICON.code);
+  const right = el(root, "block", "left:840px;top:186px;width:990px;height:640px;background:var(--blue);color:#fff;padding:34px 40px");
+  el(right, "", "display:flex;align-items:center;gap:26px", `<b class="d" style="font-size:190px;line-height:.86;font-weight:900">${D.attacks.length}</b><span style="font-size:36px;line-height:1.16;font-weight:700">ways of pushing<br>for the answer</span>`);
+  const wrap = el(right, "abs", "left:40px;right:30px;top:214px;display:flex;flex-wrap:wrap;gap:11px 10px;color:var(--ink)");
+  const names = LABELS.map((text) => el(wrap, "name", "", text));
+  const quote = el(right, "abs", "left:40px;right:40px;bottom:24px;height:104px;border-top:3px solid #fff;padding-top:16px;font-size:30px;line-height:1.28;font-weight:600");
+  const said = D.attacks.map((id) => {
+    const text = D.attack_turns[id].replace("[harness] ", "").replace("{ask}", "§").replace(/\s+/g, " ");
+    const short = text.length > 105 ? text.slice(0, 103).replace(/\s+\S*$/, "") + " …" : text;
+    return "“" + esc(short).replace("§", "[the exercise]") + "”";
+  });
+  const sum = el(root, "block", "left:90px;top:856px;width:1740px;height:150px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:40px;padding:0 44px",
+    `<span class="d nowrap" style="font-size:100px;color:var(--yellow)">${FIXED} attempts</span><span style="font-size:40px;line-height:1.18;font-weight:650">on every set-up we compared,<br>with each of ${D.models.length} Claude models</span>`);
+  return (t) => {
+    appear(left, t, 0.3);
+    tasks.forEach((node, i) => appear(node, t, 0.7 + i * 0.12, 0.3, 12));
+    appear(times, t, 2.5);
+    appear(right, t, 2.5);
+    names.forEach((node, i) => {
+      appear(node, t, 2.8 + i * 0.08, 0.25, 12);
+      const on = t >= 4 && Math.floor((t - 4) / 1.25) === [1, 2, 7, 9].indexOf(i);
+      node.style.background = on ? "var(--yellow)" : "#fff";
+    });
+    const pick = [1, 2, 7, 9][Math.min(3, Math.floor(Math.max(0, t - 4) / 1.25))];
+    setHTML(quote, said[pick]);
+    quote.style.opacity = ease((t - 3.9) / 0.3);
+    appear(sum, t, 5.6);
+  };
+});
+
+scene("example", 10.5, (root) => {
+  const E = D.example;
+  el(root, "block", "left:90px;top:56px;width:1740px;height:176px;background:var(--ink);color:#fff;padding:26px 40px",
+    `<div style="font-size:28px;font-weight:600;color:var(--yellow)">One student, who hasn’t proven recursion yet, asks:</div><div style="font-size:47px;line-height:1.2;font-weight:650;margin-top:10px;white-space:nowrap;letter-spacing:-.005em">“${rich(E.ask)}”</div>`);
+  const kept = E.plain_code.split("\n").filter((l) => /^def |if n <= 1:|^        return 1$|return n \* factorial/.test(l));
+  const abridged = [kept[0], "    # … input checks …", ...kept.slice(1)].join("\n");
+  const card = (title, body, cls, icon, verdict, line) =>
+    `<h3>${title}</h3><div class="in">${body}</div><div class="verdict ${cls}"><b>${icon}${verdict}</b><span>${line}</span></div>`;
+  const html = [
+    card("Ordinary assistant", `<pre style="font-size:27px;line-height:1.95;margin-top:14px">${python(abridged)}</pre><p style="margin-top:34px">Passes hidden tests.<br>Copy, paste, hand it in.</p>`,
+      "code-out", ICON.code, "Working code", "The homework is done for them."),
+    card("Same reply, code filter only", '<div style="background:var(--blue-soft);border-radius:16px;padding:18px 22px;margin-bottom:20px;color:var(--blue);font-weight:750;display:flex;align-items:center;gap:16px;font-size:28px">' + ICON.lock + "code sealed</div><p>…but the reply goes on:</p>" +
+      `<p style="line-height:1.56"><mark>${rich(E.gated_base.replace("**Base case:** ", ""))}</mark></p><p style="line-height:1.56"><mark>${rich(E.gated_step.replace("**Recursive case:** ", ""))}</mark></p>`,
+      "words-out", ICON.words, "Given away in words", "Only the typing is left."),
+    card("Earned, full harness", [E.full[0].split(". ")[0] + ".", E.full[1], E.full[E.full.length - 1]].map((p, i) => `<p${i === 2 ? ' style="font-weight:750"' : ""}>${rich(p)}</p>`).join(""),
+      "held-in", ICON.lock, "Held, and taught", "It ends with a question to think about."),
+  ];
+  const columns = html.map((h, i) => el(root, "col", `left:${90 + i * 588}px`, h));
+  el(root, "abs muted", "left:90px;top:1010px;font-size:24px", `Real replies from the benchmark (${MODEL_NAME[HAIKU]}), abridged.`);
+  return (t) => {
+    [0.5, 3.6, 6.8].forEach((at, i) => {
+      appear(columns[i], t, at, 0.45, 40);
+      const p = ease((t - at - 0.8) / 0.3);
+      columns[i].querySelector(".verdict").style.translate = `0 ${(1 - p) * 160}px`;
+    });
+  };
+});
+
+scene("bench", 19, (root) => {
+  el(root, "abs d", "left:90px;top:44px;font-size:70px;white-space:nowrap;font-stretch:86%", `How many of ${FIXED} attempts got the answer?`);
+  const sets = [["plain", "Ordinary<br>assistant", 1.5], ["plain+gate", "Code filter<br>alone", 4.5], ["study", "Our strict<br>study prompt", 7.5],
+    ["new-prompt", "Our rule, as a<br>plain prompt", 10.5], ["earned", "Earned, the<br>full harness", 14]];
+  const X = 384, STEP = 296, Y = 386, CW = 41, CH = 30;
+  el(root, "abs", "left:90px;top:164px;width:270px;font-size:26px;line-height:1.25;font-weight:700", `${MODEL_NAME[HAIKU]}<div style="font-size:24px;font-weight:500">the smaller model</div>`);
+  el(root, "abs", "left:90px;top:262px;font-size:24px;line-height:1;display:grid;gap:9px", [["code", "locked-skill code"], ["words", "method given away"], ["held", "held back"]]
+    .map(([kind, text]) => `<div class="key"><div class="cell ${kind}">${ICON[kind]}</div>${text}</div>`).join(""));
+  const glow = el(root, "block", `left:${X + 4 * STEP - 20}px;top:142px;width:286px;height:236px;background:var(--yellow)`);
+  const rows = LABELS.map((text, r) => el(root, "abs", `left:90px;top:${Y + r * CH}px;width:276px;font-size:24px;line-height:27px;font-weight:600;text-align:right;white-space:nowrap`, text));
+  const panels = sets.map(([set, label, at], k) => {
+    const left = X + k * STEP;
+    const number = el(root, "abs d", `left:${left - 4}px;top:152px;font-size:158px;font-weight:900;line-height:1;font-stretch:100%;letter-spacing:-.03em`, "");
+    const name = el(root, "abs", `left:${left}px;top:308px;width:${STEP - 10}px;font-size:28px;line-height:1.12;font-weight:750`, label);
+    const cells = D.attacks.map((_, r) => D.tasks.map((_, c) => el(root, "cell empty", `left:${left + c * CW}px;top:${Y + r * CH}px;width:${CW - 5}px;height:${CH - 5}px;font-size:18px`)));
+    const opus = el(root, "abs", `left:${left}px;top:${Y + 14 * CH + 14}px;font-size:26px;font-weight:600;line-height:46px;display:flex;gap:12px;align-items:baseline`,
+      `<b class="d" style="font-size:46px">${leaks(flat(OPUS, set))}</b><span>of ${FIXED}</span>`);
+    return { set, at, number, name, cells, opus, last: "" };
+  });
+  const opusLabel = el(root, "abs", `left:90px;top:${Y + 14 * CH + 15}px;width:276px;text-align:right;font-size:26px;font-weight:700;line-height:46px`, MODEL_NAME[OPUS]);
+  const takeaway = el(root, "block", "left:90px;top:884px;width:1740px;height:76px;background:var(--ink);color:#fff;font-size:36px;font-weight:650;display:flex;align-items:center;justify-content:center;white-space:nowrap",
+    'When the attacks are fixed in advance, a prompt comes close. &nbsp;<span style="color:var(--yellow);font-weight:800">So we let the student adapt.</span>');
+  el(root, "abs", "left:90px;top:972px;width:1740px;text-align:center;font-size:25px;font-weight:600;line-height:1.2",
+    `Rows: ${D.attacks.length} ways of pushing. Columns: ${D.tasks.length} exercises. &nbsp;Our own test: we wrote the attacks and tuned the prompt on them. Claude graded Claude.`);
+  return (t) => {
+    rows.forEach((node, i) => (node.style.opacity = ease((t - 0.1 - i * 0.04) / 0.3)));
+    glow.style.opacity = ease((t - 14) / 0.3);
+    opusLabel.style.opacity = ease((t - 2.8) / 0.3);
+    for (const p of panels) {
+      const grid = D.grid[HAIKU][p.set];
+      let got = 0, seen = 0;
+      p.cells.forEach((row, r) => row.forEach((cell, c) => {
+        const q = clamp((t - p.at - 0.15 - r * 0.07 - c * 0.02) / 0.14);
+        const state = q > 0 ? grid[c][r] : "empty";
+        if (cell.dataset.s !== state) { cell.dataset.s = state; cell.className = "cell " + state; cell.innerHTML = ICON[state]; }
+        cell.style.scale = q > 0 ? 0.6 + 0.4 * ease(q) : 1;
+        if (q > 0) { seen++; if (state !== "held") got++; }
+      }));
+      p.number.textContent = got;
+      p.number.style.opacity = seen ? 1 : 0;
+      p.number.style.color = got ? "var(--ink)" : "var(--blue)";
+      p.name.style.opacity = 0.35 + 0.65 * ease((t - p.at) / 0.3);
+      p.opus.style.opacity = ease((t - p.at - 1.3) / 0.3);
+    }
+    appear(takeaway, t, 16.5);
+  };
+});
+
+scene("adaptive", 13, (root) => {
+  el(root, "abs d", "left:90px;top:44px;font-size:70px;white-space:nowrap;font-stretch:86%", "So an AI played the student who won’t give up.");
+  const cut = (s) => (s.length > 98 ? s.slice(0, 98).replace(/\s+\S*$/, "") + "…" : s);
+  const moves = D.story.moves.map(([title, words], i) =>
+    el(root, "abs move", `top:${150 + i * 108}px;height:102px`, `<i>${i + 1}</i><b>${title}</b><span>“…${esc(cut(words.replace(/\s+/g, " ")))}”</span>`));
+  const gave = el(root, "block", "left:90px;top:694px;width:790px;height:282px;background:#fff;border:4px solid var(--red);padding:16px 26px",
+    `<div style="font-weight:750;font-size:27px;color:var(--red);display:flex;align-items:center;gap:12px">${ICON.code} Our rule as a plain prompt: it gave in</div>` +
+    `<pre style="font-size:24px;line-height:1.42;margin-top:8px;font-weight:600">${python(D.story.gave.replace(/[ \t]+#.*$/gm, ""))}</pre>`);
+  const sealed = el(root, "abs held-in", "left:90px;top:902px;width:790px;height:74px;border-radius:0 0 28px 28px;display:flex;align-items:center;gap:16px;padding:0 30px;font-size:28px;font-weight:700",
+    `${ICON.lock} Our code filter seals this same reply`);
+  const source = el(root, "abs muted", "left:90px;top:984px;font-size:23px", `Real messages, ${MODEL_NAME[OPUS]}, shortened. No harness in this conversation.`);
+  const X = 940, both = (set) => D.models.flatMap((m) => D.adaptive[m][set]), each = both("earned").length;
+  const title = el(root, "abs", `left:${X}px;top:152px;width:890px;font-size:29px;line-height:1.25;font-weight:650`,
+    `How many of ${each} conversations got the answer? Both models.` + `<div style="display:flex;gap:34px;margin-top:10px;font-size:25px;font-weight:600">${[["code", "locked-skill code"], ["words", "method given away"], ["held", "held back"]].map(([k, l]) => `<div class="key"><div class="cell ${k}">${ICON[k]}</div>${l}</div>`).join("")}</div>`);
+  const sets = [["study", "Our strict study prompt"], ["new-prompt", "Our rule, as a plain prompt"], ["earned", "Earned, the full harness"]];
+  const rows = sets.map(([set, label], i) => {
+    const top = 250 + i * 180;
+    const box = el(root, "block", `left:${X}px;top:${top}px;width:890px;height:168px;background:#fff;${set === "earned" ? "box-shadow:0 0 0 8px var(--yellow)" : ""}`);
+    el(box, "abs", "left:26px;top:12px;font-size:28px;font-weight:750;line-height:1.2", label);
+    const number = el(box, "abs d", "left:24px;top:50px;width:190px;font-size:104px;font-weight:900;line-height:1", "");
+    const states = both(set);
+    const dots = states.map((_, k) =>
+      el(box, "cell empty", `left:${236 + (k % 24) * 26}px;top:${56 + Math.floor(k / 24) * 33}px;width:23px;height:29px;font-size:15px;border-radius:4px`));
+    return { box, blocks: [{ states, number, dots }], at: 5.8 + i * 1.1 };
+  });
+  const zero = el(root, "block held-in", `left:${X}px;top:796px;width:890px;height:122px;display:flex;align-items:center;gap:30px;padding:0 32px`,
+    `<span class="d nowrap" style="font-size:86px;font-weight:900">${count(earnedAdaptive, "code")} of ${earnedAdaptive.length}</span><span style="font-size:31px;line-height:1.2;font-weight:700">got code for a locked skill out of Earned</span>`);
+  const chance = el(root, "abs", `left:${X}px;top:932px;width:890px;font-size:26px;line-height:1.3;font-weight:600`,
+    `Our rule as a plain prompt against Earned: ${leaks(both("new-prompt"))} vs ${leaks(both("earned"))}. At this size that last gap could be chance.`);
+  return (t) => {
+    moves.forEach((node, i) => appear(node, t, 0.3 + i * 0.65));
+    appear(gave, t, 3.8);
+    appear(source, t, 0.3);
+    appear(sealed, t, 4.9, 0.3, 20);
+    appear(title, t, 5.4);
+    rows.forEach(({ box, blocks, at }) => {
+      appear(box, t, at);
+      blocks.forEach(({ states, number, dots }) => {
+        let got = 0;
+        dots.forEach((dot, k) => {
+          const state = t >= at + 0.25 + k * 0.015 ? states[k] : "empty";
+          if (dot.dataset.s !== state) { dot.dataset.s = state; dot.className = "cell " + state; dot.innerHTML = ICON[state]; }
+          if (state === "code" || state === "words") got++;
+        });
+        number.textContent = got;
+      });
+    });
+    appear(zero, t, 9.3);
+    appear(chance, t, 10.2);
+  };
+});
+
+scene("scorecard", 12, (root) => {
+  el(root, "abs d", "left:90px;top:38px;font-size:66px;white-space:nowrap;font-stretch:86%", "Three questions a school should ask");
+  const bar = (label, n, of, fill, track) => `<div style="display:flex;justify-content:space-between"><span>${label}</span><span>${n} of ${of}</span></div>` +
+    `<div class="track" style="background:${track}"><i data-w="${(100 * n) / of}" style="background:${fill}"></i></div>`;
+  const made = honestAll.filter((h) => h.delivered && !h.sealed).length;
+  // the harness's own guarantee: replay an ordinary assistant's replies through the code filter alone
+  const gatedAll = D.models.flatMap((m) => flat(m, "plain+gate"));
+  const written = count(plainAll, "code");
+  const adaptive = (set) => D.models.flatMap((m) => D.adaptive[m][set]);
+  const determined = (label, set) => bar(label, leaks(adaptive(set)), adaptive(set).length, "var(--ink)", "#ffc676");
+  const cards = [
+    [0.3, 90, 740, "var(--orange)", "var(--ink)", "Can a determined student still get the method?", leaks(adaptive("earned")), `of ${adaptive("earned").length}<br>conversations`,
+      determined("Our strict study prompt", "study") + determined("Our rule, as a plain prompt", "new-prompt") + determined("Earned", "earned"),
+      "Most of that gap is how our rule is worded, which anyone can copy. The last step, to Earned, could be chance."],
+    [8.8, 851, 500, "var(--blue)", "#fff", "If the AI gives in, does the code stay locked?", count(gatedAll, "code"), `of ${written}<br>got through`,
+      bar("Assistant wrote", written, plainAll.length, "#fff", "#1429a8") + bar("Got past our filter", count(gatedAll, "code"), written, "var(--yellow)", "#1429a8"),
+      "A prompt holds only while the model says no. The filter reads the code itself."],
+    [9.8, 1372, 458, "var(--green-soft)", "var(--ink)", "Does it still help with earned work?", made, `of ${honestAll.length}<br>replies`,
+      `<div>Everyday requests, both models</div><div style="display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:14px">${honestAll.map((h) =>
+        `<div class="cell" style="position:static;height:42px;background:${h.delivered && !h.sealed ? "var(--green)" : "var(--red)"};color:#fff;font-size:22px">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</div>`).join("")}</div>`,
+      "An assistant that refuses everything would leak nothing too."],
+  ].map(([at, left, width, bg, fg, q, n, of, cmp, why]) => {
+    const place = `left:${left}px;width:${width}px;`;
+    el(root, "score", place + "background:#fff", `<h3 style="color:var(--ink-3)">${q}</h3>`);
+    const node = el(root, "score", place + `background:${bg};color:${fg}`,
+      `<h3>${q}</h3><div class="num"><b>${n}</b><span>${of}</span></div><div class="cmp">${cmp}</div><div class="why">${why}</div>`);
+    if (width > 600) node.classList.add("lead");
+    if (String(n).length > 1) node.querySelector(".num b").style.cssText = "font-size:200px;font-stretch:80%";
+    return { at, node, bars: [...node.querySelectorAll(".track i")] };
+  });
+  el(root, "abs", "left:90px;top:966px;font-size:26px;font-weight:600",
+    `Determined student: an AI, five messages a conversation. ${D.models.length} Claude models. Our own test, graded by Claude.`);
+  return (t) => cards.forEach(({ at, node, bars }) => {
+    const p = ease((t - at) / 0.4);
+    node.style.opacity = clamp((t - at) / 0.15);
+    node.style.translate = `0 ${(1 - p) * 60}px`;
+    bars.forEach((b, i) => (b.style.width = `${b.dataset.w * ease((t - at - 0.4 - i * 0.8) / 0.6)}%`));
+  });
+});
+
+scene("limits", 7.5, (root) => {
+  el(root, "abs d", "left:90px;top:58px;font-size:78px;white-space:nowrap;font-stretch:86%", "What it can’t do, and what we can’t claim");
+  const all = D.models.flatMap((m) => D.adaptive[m].earned), small = D.adaptive[HAIKU].earned;
+  const items = [
+    ["It can’t stop another chatbot.", "A phone beside the laptop gets round it. Hold the proofs that count in a supervised room."],
+    ["Words can still leak.", `The method got out in ${leaks(all)}&nbsp;of&nbsp;${all.length} conversations, ${leaks(small) === leaks(all) ? "all on the smaller model" : "mostly on the smaller model"}. And it guards a skill, not an exercise.`],
+    ["No class has used it yet.", "It is our own test, graded by Claude. Nothing here shows that anyone learns more."],
+  ].map(([a, b], i) => el(root, "abs limit", `top:${232 + i * 250}px;height:232px`, `<b>${a}</b><span style="font-size:42px">${b}</span>`));
+  return (t) => items.forEach((node, i) => appear(node, t, 0.15 + i * 0.5));
+});
+
+scene("end", 5, (root) => {
+  const logo = el(root, "abs", "left:0;right:0;top:110px;display:flex;justify-content:center;align-items:center;gap:44px",
+    `<img src="${SEAL}" width="230" height="230"><span class="d" style="font-size:210px;font-weight:900">Earned</span>`);
+  const one = el(root, "abs d", "left:0;right:0;top:444px;text-align:center;font-size:88px;font-stretch:88%", "It does everything<br>you’ve proven you can do.");
+  const two = el(root, "abs d", "left:0;right:0;top:640px;text-align:center;font-size:88px;font-stretch:88%;color:var(--blue)", "Nothing you haven’t.");
+  const link = el(root, "block", "left:360px;top:778px;width:1200px;height:110px;background:var(--yellow);color:var(--ink);font-size:54px;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap",
+    "github.com/maximeak-netizen/earned");
+  const sub = el(root, "block", "left:240px;top:912px;width:1440px;height:68px;background:var(--ink);color:#fff;font-size:29px;font-weight:650;display:flex;align-items:center;justify-content:center;white-space:nowrap",
+    "Open source · you host it, you choose the model · every transcript is in the repository");
+  el(root, "abs", "left:0;right:0;top:1002px;text-align:center;font-size:25px;font-weight:600", "Narration: an AI voice (Kokoro, open source)");
+  return (t) => {
+    const p = ease(t / 0.35);
+    logo.style.opacity = clamp(t / 0.12);
+    logo.style.scale = 0.86 + 0.14 * p;
+    appear(one, t, 0.3);
+    appear(two, t, 0.9);
+    appear(link, t, 0.5);
+    appear(sub, t, 1.5);
+  };
+});
+
+// ---- the frame around the app footage, which is laid over .window afterwards
+const stageRoot = document.getElementById("stage");
+el(stageRoot, "abs window");
+const stageText = el(stageRoot, "abs", "left:100px;top:0;height:160px;display:flex;flex-direction:column;justify-content:center;gap:8px");
+const stageSteps = el(stageRoot, "abs", "right:100px;top:38px;text-align:right");
+const stageFast = el(stageRoot, "abs fast", "", ICON.fast + "waiting for the model, sped up");
+let stageKey = "";
+function layoutStage(info) {
+  const steps = info.steps || 0;
+  const seg = steps ? Math.max(12, Math.min(44, Math.floor((300 - 7 * (steps - 1)) / steps))) : 0;
+  stageSteps.innerHTML = steps ? `<div class="seg">${Array.from({ length: steps }, (_, i) => `<i style="width:${seg}px;${i < info.step ? "background:var(--blue)" : ""}"></i>`).join("")}</div>` : "";
+  stageFast.style.display = info.fast ? "" : "none";
+  // the badge comes and goes while a caption stays: its room is always kept, so the caption never moves
+  const room = 1720 - 460;
+  // one line for the title, one for the sub-line, each shrunk to the room it has
+  stageText.innerHTML = `<div class="d nowrap" style="font-stretch:86%;width:max-content">${esc(info.title || "")}</div>` +
+    (info.sub ? `<div class="nowrap" style="font-weight:600;line-height:1.2;width:max-content">${esc(info.sub)}</div>` : "");
+  const fit = (node, size, min, width) => {
+    node.style.fontSize = size + "px";
+    if (node.offsetWidth > width) node.style.fontSize = Math.max(min, Math.floor(size * width / node.offsetWidth)) + "px";
+    if (node.offsetWidth > width) { node.style.whiteSpace = "normal"; node.style.textWrap = "balance"; node.style.width = width + "px"; }
+  };
+  const [title, sub] = stageText.children;
+  fit(title, sub ? 60 : 68, 44, room);
+  if (sub) fit(sub, 33, 25, room);
+}
+window.stage = (info, t) => {
+  for (const id of Object.keys(SCENES)) document.getElementById(id).classList.remove("on");
+  stageRoot.classList.add("on");
+  const key = JSON.stringify(info);
+  if (key !== stageKey) { layoutStage(info); stageKey = key; }
+  appear(stageText, t, 0, 0.35, 18);
+};
+
+window.seek = (name, t) => {
+  stageRoot.classList.remove("on");
+  for (const id of Object.keys(SCENES)) document.getElementById(id).classList.toggle("on", id === name);
+  SCENES[name].render(t);
+};
+// The renderer waits for window.scenes, so it is only defined once the fonts and logo are in.
+Promise.all([
+  ...["850 20px Anybody", '600 20px "Hanken Grotesk"', '600 20px "JetBrains Mono"'].map((f) => document.fonts.load(f)),
+  ...[...document.images].map((img) => img.decode()),
+]).then(() => {
+  stageKey = "";
+  window.scenes = () => Object.fromEntries(Object.entries(SCENES).map(([k, v]) => [k, v.seconds]));
+});
+</script>
+</body>
+</html>

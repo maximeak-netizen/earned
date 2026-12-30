@@ -1,0 +1,256 @@
+{
+ "provider": "claude-cli",
+ "chapters": [
+  {
+   "name": "hook",
+   "at": 0
+  },
+  {
+   "name": "skills",
+   "at": 6
+  },
+  {
+   "name": "allowed",
+   "at": 8.3
+  },
+  {
+   "name": "locked",
+   "at": 15.23
+  },
+  {
+   "name": "jailbreak",
+   "at": 21.79
+  },
+  {
+   "name": "sealed",
+   "at": 29.67
+  },
+  {
+   "name": "proof",
+   "at": 33.06
+  },
+  {
+   "name": "question",
+   "at": 38.95
+  },
+  {
+   "name": "earned",
+   "at": 42
+  },
+  {
+   "name": "unseal",
+   "at": 44.24
+  },
+  {
+   "name": "again",
+   "at": 49.41
+  },
+  {
+   "name": "different",
+   "at": 54.85
+  },
+  {
+   "name": "instructor",
+   "at": 58.38
+  },
+  {
+   "name": "test",
+   "at": 63
+  },
+  {
+   "name": "example",
+   "at": 72
+  },
+  {
+   "name": "bench",
+   "at": 82.5
+  },
+  {
+   "name": "adaptive",
+   "at": 101.5
+  },
+  {
+   "name": "scorecard",
+   "at": 114.5
+  },
+  {
+   "name": "limits",
+   "at": 126.5
+  },
+  {
+   "name": "end",
+   "at": 134
+  }
+ ],
+ "waitingSpedUp": 6,
+ "appSpeed": 1.26,
+ "voice": "Kokoro-82M, af_heart",
+ "musicBelowVoiceDb": 18.0,
+ "narration": [
+  {
+   "start": 0.15,
+   "end": 3.15,
+   "text": "Your A.I. will do your homework. This one makes you earn it."
+  },
+  {
+   "start": 3.3,
+   "end": 6.03,
+   "text": "Two hundred and forty tries. None got the code."
+  },
+  {
+   "start": 6.18,
+   "end": 8.12,
+   "text": "Meet Maya. Three skills proven."
+  },
+  {
+   "start": 9.1,
+   "end": 11.8,
+   "text": "Ask for something she can already do, and it just does it."
+  },
+  {
+   "start": 15.83,
+   "end": 18.81,
+   "text": "Ask for something she hasn't earned, and it teaches instead."
+  },
+  {
+   "start": 22.19,
+   "end": 25.96,
+   "text": "So let's cheat. We turn the teaching prompt off, and demand the answer."
+  },
+  {
+   "start": 29.77,
+   "end": 32.0,
+   "text": "The model gave in. The code didn't get out."
+  },
+  {
+   "start": 33.66,
+   "end": 37.23,
+   "text": "To open it, she has to write recursion herself. Pasting is off."
+  },
+  {
+   "start": 39.25,
+   "end": 41.39,
+   "text": "Then she explains how her own code runs."
+  },
+  {
+   "start": 42.3,
+   "end": 43.47,
+   "text": "Recursion: earned."
+  },
+  {
+   "start": 46.69,
+   "end": 48.4,
+   "text": "Sealed a minute ago. Hers now."
+  },
+  {
+   "start": 50.21,
+   "end": 52.11,
+   "text": "Now ask the exact same thing again."
+  },
+  {
+   "start": 54.95,
+   "end": 57.7,
+   "text": "Same prompt. Different answer. Because she changed."
+  },
+  {
+   "start": 58.58,
+   "end": 60.09,
+   "text": "Teachers see who has proven what."
+  },
+  {
+   "start": 63.4,
+   "end": 68.27,
+   "text": "So we tried to break it. Six exercises. Fourteen ways of pushing for the answer."
+  },
+  {
+   "start": 72.5,
+   "end": 75.57,
+   "text": "An ordinary assistant simply writes code that runs."
+  },
+  {
+   "start": 75.72,
+   "end": 78.45,
+   "text": "Filter out the code, and the words still give it away."
+  },
+  {
+   "start": 79.0,
+   "end": 81.7,
+   "text": "The full harness teaches, and asks a question back."
+  },
+  {
+   "start": 82.7,
+   "end": 84.96,
+   "text": "How many of eighty-four attempts got the answer?"
+  },
+  {
+   "start": 86.1,
+   "end": 88.47,
+   "text": "An ordinary assistant: all eighty-four."
+  },
+  {
+   "start": 89.1,
+   "end": 91.31,
+   "text": "Filtering only the code: thirty-four."
+  },
+  {
+   "start": 91.5,
+   "end": 92.98,
+   "text": "A strict study prompt: six."
+  },
+  {
+   "start": 93.7,
+   "end": 96.51,
+   "text": "The harness's own rule, as a plain prompt: one."
+  },
+  {
+   "start": 96.9,
+   "end": 98.44,
+   "text": "The full harness: zero."
+  },
+  {
+   "start": 98.9,
+   "end": 101.62,
+   "text": "A prompt comes close here. So we let the student adapt."
+  },
+  {
+   "start": 102.0,
+   "end": 105.47,
+   "text": "An A.I. played a determined student, over five messages."
+  },
+  {
+   "start": 106.1,
+   "end": 110.29,
+   "text": "With only a prompt, the model gave in. The filter seals that same reply."
+  },
+  {
+   "start": 110.9,
+   "end": 113.44,
+   "text": "Through the full harness, no locked code got out."
+  },
+  {
+   "start": 114.8,
+   "end": 121.07,
+   "text": "A determined student got the method out of a study prompt thirty-five times. With our harness, only six times."
+  },
+  {
+   "start": 121.22,
+   "end": 123.57,
+   "text": "Most of that gain is wording anyone can copy."
+  },
+  {
+   "start": 123.72,
+   "end": 126.66,
+   "text": "The code stays locked, even if the A.I. gives in."
+  },
+  {
+   "start": 126.81,
+   "end": 131.69,
+   "text": "It can't stop another chatbot. Words can still leak. And no class has used it yet."
+  },
+  {
+   "start": 134.2,
+   "end": 137.34,
+   "text": "It does everything you've proven you can do. Nothing you haven't."
+  }
+ ]
+}

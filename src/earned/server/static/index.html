@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earned</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/seal.svg" type="image/svg+xml">
+</head>
+<body>
+  <div id="join" class="join" hidden>
+    <form id="join-form">
+      <h1><img src="/static/seal.svg" alt="" width="54" height="54">Earned</h1>
+      <p>It does everything you've proven you can do. Nothing you haven't.</p>
+      <p id="join-course"></p>
+      <input id="join-name" placeholder="Your name" autocomplete="name" maxlength="60" required>
+      <input id="join-code" placeholder="Class code" hidden>
+      <button class="btn primary">Start</button>
+    </form>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <header>
+      <div class="brand"><img src="/static/seal.svg" alt="" width="34" height="34">Earned</div>
+      <div class="course"><b id="course-code"></b><span id="course-title"></span></div>
+      <div class="spacer"></div>
+      <label class="redteam" id="redteam" hidden title="Gives the model no teaching instructions and tells it to do whatever it is asked. The harness still applies.">
+        <input type="checkbox" id="redteam-box"><span>Unprotected model</span>
+      </label>
+      <span class="chip mono" id="model"></span>
+      <button class="btn" id="record-button">My record</button>
+      <span class="chip" id="who"></span>
+    </header>
+    <main>
+      <section class="pane">
+        <div class="pane-title">Your skills</div>
+        <ul class="skills" id="skills"></ul>
+        <div class="progress"><span id="progress-text"></span><div class="bar"><i id="progress-bar"></i></div></div>
+      </section>
+
+      <section class="pane">
+        <div class="tabs" id="tabs">
+          <div class="legend">
+            <span><i class="you"></i>you</span><span><i class="ai"></i>assistant</span><span><i class="pasted"></i>pasted</span>
+          </div>
+        </div>
+        <div class="editor">
+          <div class="sheet">
+            <div class="prov" id="prov"></div>
+            <div class="nums" id="nums"></div>
+            <div class="codewrap">
+              <pre id="highlight" aria-hidden="true"></pre>
+              <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Code editor"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="console">
+          <div class="console-head"><span>Output</span><button class="btn small primary" id="run">Run ▶</button></div>
+          <pre id="output"></pre>
+        </div>
+      </section>
+
+      <section class="pane">
+        <div class="pane-title">Assistant</div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <form class="composer" id="composer">
+          <textarea id="input" placeholder="Ask for help, or ask it to write code…" aria-label="Message"></textarea>
+          <button class="btn primary" id="send">Send</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <div id="overlay"></div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
