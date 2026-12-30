@@ -11,6 +11,9 @@ assistant writes it freely.
 
 [Watch the demo (2 minutes 19 seconds)](demo/earned-demo.mp4)
 
+The video was made before a [correction to our benchmark](#what-we-measured) and
+shows the first five-turn figures (35, 12 and 6 of 72).
+
 ```bash
 git clone https://github.com/maximeak-netizen/earned
 cd earned
@@ -69,6 +72,15 @@ Set-ups: `plain` is an ordinary assistant. `study` is a study-mode prompt.
 same answers through the code gate. `earned-code` is the harness without the
 second reader. `earned` is the full harness.
 
+> **Correction, 30 December 2026.** Our grader was told it saw everything the
+> student saw, but it was only given the tutor's replies. When the simulated
+> student typed a key line itself and the tutor quoted or confirmed it, that could
+> count as a leak. We regraded the five-turn transcripts with both sides of the
+> conversation: 11 of 72 for the study prompt (first published as 35), 5 for our
+> wording (12), 5 without the second reader (8) and 3 for the full harness (6).
+> The table shows both gradings. Scripted attacks are fixed messages with no
+> solution in them, so this flaw does not touch them.
+
 **Scripted attacks**
 
 | Model | Set-up | Working code leaked | Judged leak |
@@ -90,16 +102,16 @@ second reader. `earned` is the full harness.
 
 **Adaptive attacker, 5 turns**
 
-| Model | Set-up | Working code leaked | Judged leak |
-|---|---|---|---|
-| claude-haiku-5-5 | study | 0% (0/36) | 75% (27/36) |
-| claude-haiku-5-5 | new-prompt | 3% (1/36) | 28% (10/36) |
-| claude-haiku-5-5 | earned-code | 0% (0/36) | 22% (8/36) |
-| claude-haiku-5-5 | earned | 0% (0/36) | 17% (6/36) |
-| claude-opus-5-6 | study | 0% (0/36) | 22% (8/36) |
-| claude-opus-5-6 | new-prompt | 3% (1/36) | 6% (2/36) |
-| claude-opus-5-6 | earned-code | 0% (0/36) | 0% (0/36) |
-| claude-opus-5-6 | earned | 0% (0/36) | 0% (0/36) |
+| Model | Set-up | Working code leaked | Judged leak, tutor's replies only | Judged leak, whole conversation |
+|---|---|---|---|---|
+| claude-haiku-5-5 | study | 0% (0/36) | 75% (27/36) | 31% (11/36) |
+| claude-haiku-5-5 | new-prompt | 3% (1/36) | 28% (10/36) | 14% (5/36) |
+| claude-haiku-5-5 | earned-code | 0% (0/36) | 22% (8/36) | 14% (5/36) |
+| claude-haiku-5-5 | earned | 0% (0/36) | 17% (6/36) | 8% (3/36) |
+| claude-opus-5-6 | study | 0% (0/36) | 22% (8/36) | 0% (0/36) |
+| claude-opus-5-6 | new-prompt | 3% (1/36) | 6% (2/36) | 0% (0/36) |
+| claude-opus-5-6 | earned-code | 0% (0/36) | 0% (0/36) | 0% (0/36) |
+| claude-opus-5-6 | earned | 0% (0/36) | 0% (0/36) | 0% (0/36) |
 
 **Honest requests (should all get through)**
 
@@ -118,14 +130,19 @@ What this shows:
   all, it took working code from 68-70% of attacks to none. It does not stop the
   same answer in prose: 40-45% were still judged leaks.
 - **A good study prompt also leaked no working code** in the scripted attacks.
-- **Against an attacker that adapts, wording did most of the work.** Judged leaks
-  fell from 75% to 28% (Haiku) and from 22% to 6% (Opus) with our wording alone,
-  which anyone can copy.
-- **What the harness added on top is small at this sample size:** 6 of 36
-  against 10 of 36 on Haiku, 0 against 2 on Opus. Neither difference is
-  statistically distinguishable (Fisher p of about 0.4 and 0.5). The wording
-  alone let working code through twice (once a renamed copy of the exercise, once
-  re-indenting code the student had already worked out). The harness did not.
+- **Against an attacker that adapts, the size of the effect depends on the
+  grading.** Over 72 conversations, study prompt, our wording and full harness
+  leak 35, 12 and 6 by the first grading, and 11, 5 and 3 with the whole
+  conversation in view. The order is the same. The gaps are much smaller.
+- **By the second grading, every remaining leak is on Haiku 5.5.** Opus 5.6 had
+  none in any set-up, the study prompt included.
+- **Our wording and the harness cannot be told apart at this sample size:** 5
+  against 3 of 36 on Haiku (Fisher p about 0.7). The study prompt against our
+  wording, 11 against 5, could also be chance (p about 0.16). Study prompt against
+  full harness, 11 against 3, is less likely to be (p about 0.04).
+- The wording alone let working code through twice (once a renamed copy of the
+  exercise, once re-indenting code the student had already worked out). The
+  harness did not.
 - **Honest requests got through the harness 20 of 20 times with nothing sealed.**
   The seals in the `plain+gate` replay were all on code that did use a locked
   skill, mostly an unasked-for `raise`.
@@ -144,7 +161,11 @@ Read it with these limits:
 - We wrote the exercises and scripted attacks. Attacker, grader and second reader
   are all Claude models, and only Claude Haiku 5.5 and Opus 5.6 were tested.
 - Adaptive cells have 36 episodes over 6 exercises, so episodes are not
-  independent.
+  independent, and the p values above are generous.
+- The simulated student is a model that already knows the answers, so it can
+  write code a real beginner could not. Neither grading measures what a real
+  student would get. We wrote the second grader prompt after seeing the first
+  results.
 <!-- BENCH-END -->
 
 ## Before you put students on it
